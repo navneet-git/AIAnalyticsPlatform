@@ -31,3 +31,7 @@ build/
 # OS
 Thumbs.db
 .DS_Store
+
+# Uploaded files
+storage/uploads/*
+!storage/uploads/.gitkeep
