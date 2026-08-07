@@ -1,7 +1,5 @@
 from fastapi import FastAPI, UploadFile, File, Depends
 
-from app.domain.entities.file import File as FileEntity
-
 from app.infrastructure.database.base import Base
 from app.core.database import engine
 
@@ -14,7 +12,8 @@ from app.api.dependencies.storage import get_storage_service
 from app.infrastructure.storage.local_storage_service import (
     LocalStorageService,
 )
-
+from app.application.services.file_upload_service import FileUploadService
+from app.api.dependencies.services import get_file_upload_service
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
@@ -31,9 +30,18 @@ async def upload_test(
     file: UploadFile = File(...),
     storage: LocalStorageService = Depends(get_storage_service),
 ):
-    path = await storage.save(file)
+    path = await storage.save(file, file.filename)
 
     return {
         "filename": file.filename,
         "stored_at": str(path),
     }
+
+@app.post("/api/v1/files/upload")
+async def upload_file(
+    file: UploadFile = File(...),
+    service: FileUploadService = Depends(get_file_upload_service),
+):
+    result = await service.upload(file)
+
+    return result
