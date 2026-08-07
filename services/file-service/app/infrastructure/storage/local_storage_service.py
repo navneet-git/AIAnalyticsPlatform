@@ -13,15 +13,12 @@ class LocalStorageService(StorageService):
         self.upload_dir = Path("storage/uploads")
         self.upload_dir.mkdir(parents=True, exist_ok=True)
 
-    async def save(self, file: UploadFile) -> Path:
+    async def save(self, file: UploadFile, file_name: str) -> Path:
 
-        extension = Path(file.filename).suffix
+        destination = self.upload_dir / file_name
 
-        unique_name = f"{uuid.uuid4()}{extension}"
+        with destination.open("wb") as buffer:
+            while chunk := await file.read(1024 * 1024):
+                buffer.write(chunk)
 
-        file_path = self.upload_dir / unique_name
-
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-
-        return file_path
+        return destination
