@@ -1,5 +1,5 @@
 from fastapi import FastAPI, UploadFile, File, Depends
-
+from app.application.dto.file_upload_response import FileUploadResponse
 from app.infrastructure.database.base import Base
 from app.core.database import engine
 
@@ -12,12 +12,51 @@ from app.api.dependencies.storage import get_storage_service
 from app.infrastructure.storage.local_storage_service import (
     LocalStorageService,
 )
+
 from app.application.services.file_upload_service import FileUploadService
 from app.api.dependencies.services import get_file_upload_service
+
+from app.api.exception_handlers import (
+    invalid_file_type_handler,
+    file_too_large_handler,
+    file_not_found_handler,
+)
+
+from app.core.exceptions import (
+    InvalidFileTypeException,
+    FileTooLargeException,
+    FileNotFoundException,
+)
+
+from app.application.dto.data_profile_response import (
+    DataProfileResponse,
+)
+
+from app.application.services.file_analysis_service import (
+    FileAnalysisService,
+)
+
+from app.api.dependencies.analysis import (
+    get_file_analysis_service,
+)
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
+app.add_exception_handler(
+    InvalidFileTypeException,
+    invalid_file_type_handler,
+)
+
+app.add_exception_handler(
+    FileTooLargeException,
+    file_too_large_handler,
+)
+
+app.add_exception_handler(
+    FileNotFoundException,
+    file_not_found_handler,
+)
 
 @app.get("/files")
 def get_files(
@@ -37,11 +76,24 @@ async def upload_test(
         "stored_at": str(path),
     }
 
-@app.post("/api/v1/files/upload")
+@app.post("/api/v1/files/upload", response_model=FileUploadResponse, status_code=201)
 async def upload_file(
     file: UploadFile = File(...),
-    service: FileUploadService = Depends(get_file_upload_service),
+    service: FileUploadService = Depends(get_file_upload_service)    
 ):
     result = await service.upload(file)
 
     return result
+
+
+@app.post(
+    "/api/v1/files/{file_id}/profile",
+    response_model=DataProfileResponse,
+)
+async def profile_file(
+    file_id: str,
+    service: FileAnalysisService = Depends(
+        get_file_analysis_service
+    ),
+):
+    return service.profile(file_id)

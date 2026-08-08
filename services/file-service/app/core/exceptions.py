@@ -4,3 +4,6 @@ class InvalidFileTypeException(Exception):
 
 class FileTooLargeException(Exception):
     pass
+
+class FileNotFoundException(Exception):
+    pass
