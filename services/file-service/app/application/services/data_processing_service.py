@@ -1,16 +1,15 @@
 import pandas as pd
-
+from app.core.constants import ALLOWED_EXTENSIONS
 
 class DataProcessingService:
 
     def read_file(self, file_path: str) -> pd.DataFrame:
 
-        if file_path.lower().endswith(".csv"):
-            return pd.read_csv(file_path)
-
-        if file_path.lower().endswith(".xlsx"):
+        file_extension ="." + file_path.split(".")[-1]
+        print(f"Reading file: {file_path} with extension: {file_extension}")
+        if file_extension in ALLOWED_EXTENSIONS:
             return pd.read_excel(file_path)
-
+        
         raise ValueError(
             f"Unsupported file type: {file_path}"
         )

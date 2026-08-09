@@ -40,6 +40,18 @@ from app.api.dependencies.analysis import (
     get_file_analysis_service,
 )
 
+from app.application.dto.visualization_response import (
+    VisualizationResponse,
+)
+
+from app.application.services.file_visualization_service import (
+    FileVisualizationService,
+)
+
+from app.api.dependencies.visualization import (
+    get_file_visualization_service,
+)
+
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
@@ -97,3 +109,15 @@ async def profile_file(
     ),
 ):
     return service.profile(file_id)
+
+@app.post(
+    "/api/v1/files/{file_id}/visualizations",
+    response_model=list[VisualizationResponse],
+)
+async def generate_visualizations(
+    file_id: str,
+    service: FileVisualizationService = Depends(
+        get_file_visualization_service
+    ),
+):
+    return service.generate(file_id)
