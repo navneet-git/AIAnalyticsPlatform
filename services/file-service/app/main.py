@@ -52,6 +52,8 @@ from app.api.dependencies.visualization import (
     get_file_visualization_service,
 )
 
+from app.api.routes.analytics import router as analytics_router
+
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
@@ -68,6 +70,10 @@ app.add_exception_handler(
 app.add_exception_handler(
     FileNotFoundException,
     file_not_found_handler,
+)
+
+app.include_router(
+    analytics_router
 )
 
 @app.get("/files")
