@@ -13,7 +13,7 @@ class AnalyticsService:
         self,
         file_path: str,
         question: str,
-    ) -> str:
+    ) -> dict:
 
         df = self.data_processing_service.read_file(
             file_path
@@ -28,10 +28,27 @@ class AnalyticsService:
         self,
         df: pd.DataFrame,
         question: str,
-    ) -> str:
+    ) -> dict:
 
-        return (
-            f"Dataset contains {len(df)} rows "
-            f"and {len(df.columns)} columns. "
-            f"Question received: {question}"
+        numeric_columns = df.select_dtypes(
+            include="number"
         )
+
+        return {
+            "question": question,
+
+            "dataset": {
+                "rows": len(df),
+                "columns": len(df.columns),
+                "column_names": df.columns.tolist(),
+            },
+
+            "data_types": {
+                column: str(dtype)
+                for column, dtype in df.dtypes.items()
+            },
+
+            "missing_values": df.isnull().sum().to_dict(),
+
+            "statistics": numeric_columns.describe().to_dict(),
+        }

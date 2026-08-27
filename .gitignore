@@ -35,3 +35,4 @@ Thumbs.db
 # Uploaded files
 storage/uploads/*
 !storage/uploads/.gitkeep
+uploads/

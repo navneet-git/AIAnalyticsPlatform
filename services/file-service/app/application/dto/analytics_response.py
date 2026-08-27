@@ -1,6 +1,6 @@
+from typing import Any
 from pydantic import BaseModel
 
 
 class AnalyticsResponse(BaseModel):
-    question: str
-    answer: str
+    answer: dict[str, Any]

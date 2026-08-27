@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str
 
     log_level: str
+    
+    openai_api_key: str
+    openai_model: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
