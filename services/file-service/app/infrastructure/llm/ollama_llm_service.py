@@ -18,21 +18,12 @@ class OllamaLLMService(ILLMService):
 
     async def generate(
         self,
-        system_prompt: str,
-        user_prompt: str,
+        prompt: str,
+        
     ) -> str:
 
-        messages = [
-            SystemMessage(
-                content=system_prompt,
-            ),
-            HumanMessage(
-                content=user_prompt,
-            ),
-        ]
-
         response = await self.llm.ainvoke(
-            messages,
+            prompt,
         )
 
         return response.content

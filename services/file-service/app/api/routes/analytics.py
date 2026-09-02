@@ -42,34 +42,21 @@ router = APIRouter(
 
 
 @router.post(
-    "/{file_id}/analyze",
-    response_model=AnalyticsResponse,
+    "/api/v1/files/{file_id}/analyze",
 )
-def analyze_file(
+async def analyze_file(
     file_id: str,
-    request: AnalyticsQueryRequest,
-    repository=Depends(get_file_repository),
+    request: AIAnalysisRequest,
+    service: AIAnalysisService = Depends(
+        get_ai_analysis_service
+    ),
 ):
-
-    file = repository.get_by_id(file_id)
-
-    if file is None:
-        return {
-            "question": request.question,
-            "answer": "File not found.",
-        }
-
-    service = AnalyticsService(
-        data_processing_service=DataProcessingService()
-    )
-
-    answer = service.analyze(
-        file.storage_path,
-        request.question,
+    answer = await service.analyze(
+        file_id=file_id,
+        question=request.question,
     )
 
     return {
-        "question": request.question,
         "answer": answer,
     }
 
@@ -94,7 +81,7 @@ async def ai_analyze_file(
         )
 
     answer = await service.analyze(
-        file_path=file.storage_path,
+        file_id=str(file.id),
         question=request.question,
     )
 

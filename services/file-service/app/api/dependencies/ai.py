@@ -1,26 +1,38 @@
-from app.application.services.ai_analysis_service import AIAnalysisService
-from app.application.services.analytics_service import AnalyticsService
-from app.application.services.data_processing_service import (
-    DataProcessingService,
+from app.application.services.ai_analysis_service import (
+    AIAnalysisService,
 )
-from app.infrastructure.llm.ollama_llm_service import OllamaLLMService
+from app.application.services.rag_service import (
+    RAGService,
+)
+
+from app.infrastructure.embeddings.ollama_embedding_service import (
+    OllamaEmbeddingService,
+)
+
+from app.infrastructure.vector_store.chroma_vector_store_service import (
+    ChromaVectorStoreService,
+)
+
+from app.infrastructure.llm.ollama_llm_service import (
+    OllamaLLMService,
+)
 
 
 def get_ai_analysis_service() -> AIAnalysisService:
 
-    # Data processing dependency
-    data_processing_service = DataProcessingService()
+    embedding_service = OllamaEmbeddingService()
 
-    # Deterministic analytics
-    analytics_service = AnalyticsService(
-        data_processing_service=data_processing_service,
+    vector_store_service = ChromaVectorStoreService(
+        embedding_service=embedding_service,
     )
 
-    # LLM implementation
+    rag_service = RAGService(
+        vector_store_service=vector_store_service,
+    )
+
     llm_service = OllamaLLMService()
 
-    # AI orchestration
     return AIAnalysisService(
-        analytics_service=analytics_service,
         llm_service=llm_service,
+        rag_service=rag_service,
     )

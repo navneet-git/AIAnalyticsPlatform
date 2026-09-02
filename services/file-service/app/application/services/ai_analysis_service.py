@@ -1,55 +1,52 @@
 from app.application.interfaces.llm_service import ILLMService
+from app.application.services.rag_service import RAGService
 
 
 class AIAnalysisService:
 
     def __init__(
         self,
-        analytics_service,
         llm_service: ILLMService,
+        rag_service: RAGService,
     ):
-        self.analytics_service = analytics_service
         self.llm_service = llm_service
+        self.rag_service = rag_service
 
     async def analyze(
         self,
-        file_path: str,
+        file_id: str,
         question: str,
     ) -> str:
 
-        analytics_result = self.analytics_service.analyze(
-            file_path=file_path,
+        context = await self.rag_service.retrieve_context(
             question=question,
+            file_id=file_id,
+            k=5,
         )
 
-        system_prompt = """
-            You are an expert data analyst.
+        if not context:
+            return (
+                "I could not find relevant information "
+                "in the uploaded file."
+            )
 
-            Analyze the provided dataset analytics and answer
-            the user's question.
+        prompt = f"""
+                You are a data analysis assistant.
 
-            Provide:
+                Answer the user's question using ONLY the provided context.
 
-            1. Executive summary
-            2. Key insights
-            3. Data quality observations
-            4. Recommendations
+                If the context does not contain enough information,
+                say that the information is not available.
 
-            Only use the supplied dataset analytics.
-            Do not invent information that is not present.
-            """
+                Context:
+                {context}
 
-        user_prompt = f"""
-            Dataset Analytics:
+                Question:
+                {question}
 
-            {analytics_result}
-
-            User Question:
-
-            {question}
-            """
+                Provide a concise and accurate answer.
+                """
 
         return await self.llm_service.generate(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
+            prompt=prompt,
         )

@@ -9,6 +9,10 @@ from app.core.exceptions import (
     InvalidFileTypeException,
 )
 from uuid import uuid4
+from app.api.dependencies.rag import get_rag_ingestion_service
+from app.application.services.rag_ingestion_service import (
+    RAGIngestionService,
+)
 
 class FileUploadService:
 
@@ -16,7 +20,7 @@ class FileUploadService:
         self,
         repository: FileRepository,
         storage_service: StorageService,
-    ):
+        ):
         self.repository = repository
         self.storage_service = storage_service
 

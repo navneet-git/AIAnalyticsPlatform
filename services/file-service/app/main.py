@@ -54,6 +54,14 @@ from app.api.dependencies.visualization import (
 
 from app.api.routes.analytics import router as analytics_router
 
+from app.api.dependencies.rag import (
+    get_rag_ingestion_service,
+)
+
+from app.application.services.rag_ingestion_service import (
+    RAGIngestionService,
+)
+
 Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
@@ -97,10 +105,16 @@ async def upload_test(
 @app.post("/api/v1/files/upload", response_model=FileUploadResponse, status_code=201)
 async def upload_file(
     file: UploadFile = File(...),
-    service: FileUploadService = Depends(get_file_upload_service)    
+    service: FileUploadService = Depends(get_file_upload_service),
+    rag_ingestion_service: RAGIngestionService = Depends(
+        get_rag_ingestion_service
+    ),    
 ):
     result = await service.upload(file)
-
+    await rag_ingestion_service.ingest(
+    file_id=str(result.id),
+    file_path=result.storage_path,
+)
     return result
 
 
@@ -127,3 +141,4 @@ async def generate_visualizations(
     ),
 ):
     return service.generate(file_id)
+

@@ -36,3 +36,6 @@ Thumbs.db
 storage/uploads/*
 !storage/uploads/.gitkeep
 uploads/
+
+services/file-service/chroma_db/
+chroma_db/

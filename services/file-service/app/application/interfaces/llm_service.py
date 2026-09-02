@@ -6,7 +6,6 @@ class ILLMService(ABC):
     @abstractmethod
     async def generate(
         self,
-        system_prompt: str,
-        user_prompt: str,
+        prompt: str,
     ) -> str:
         pass
