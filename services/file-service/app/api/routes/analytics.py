@@ -1,39 +1,20 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.application.dto.analytics_query import (
-    AnalyticsQueryRequest,
-)
-
-from app.application.dto.analytics_response import (
-    AnalyticsResponse,
-)
-
-from app.application.services.analytics_service import (
-    AnalyticsService,
-)
-
-from app.application.services.data_processing_service import (
-    DataProcessingService,
-)
-
-from app.api.dependencies.repositories import (
-    get_file_repository,
-)
-
 from app.api.dependencies.ai import get_ai_analysis_service
-
 from app.api.dependencies.repositories import get_file_repository
+
+from app.application.dto.ai_analysis_query import (
+    AIAnalysisRequest,
+)
 
 from app.application.dto.ai_analysis_response import (
     AIAnalysisResponse,
-)
-from app.application.dto.ai_analysis_query import (
-    AIAnalysisRequest,
 )
 
 from app.application.services.ai_analysis_service import (
     AIAnalysisService,
 )
+
 
 router = APIRouter(
     prefix="/api/v1/files",
@@ -42,26 +23,7 @@ router = APIRouter(
 
 
 @router.post(
-    "/api/v1/files/{file_id}/analyze",
-)
-async def analyze_file(
-    file_id: str,
-    request: AIAnalysisRequest,
-    service: AIAnalysisService = Depends(
-        get_ai_analysis_service
-    ),
-):
-    answer = await service.analyze(
-        file_id=file_id,
-        question=request.question,
-    )
-
-    return {
-        "answer": answer,
-    }
-
-@router.post(
-    "/files/{file_id}/ai-analysis",
+    "/{file_id}/ai-analysis",
     response_model=AIAnalysisResponse,
 )
 async def ai_analyze_file(
@@ -70,7 +32,9 @@ async def ai_analyze_file(
     service: AIAnalysisService = Depends(
         get_ai_analysis_service
     ),
-    repository=Depends(get_file_repository),
+    repository=Depends(
+        get_file_repository
+    ),
 ):
     file = repository.get_by_id(file_id)
 
@@ -82,6 +46,7 @@ async def ai_analyze_file(
 
     answer = await service.analyze(
         file_id=str(file.id),
+        file_path=file.storage_path,
         question=request.question,
     )
 

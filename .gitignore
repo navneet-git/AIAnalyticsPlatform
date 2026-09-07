@@ -39,3 +39,6 @@ uploads/
 
 services/file-service/chroma_db/
 chroma_db/
+
+__pycache__/
+.pytest_cache/

@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     
     openai_api_key: str
     openai_model: str
+    ollama_model: str
+    ollama_model_phi: str
+    num_predict: int
+    temperature: float
 
     model_config = SettingsConfigDict(
         env_file=".env",
