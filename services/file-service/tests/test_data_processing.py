@@ -5,7 +5,7 @@ from app.application.services.data_processing_service import (
 
 service = DataProcessingService()
 
-file_path = "storage/uploads/1b6cfbbc-1548-42c8-a2c7-47861ef84273.xlsx"
+file_path = "storage/uploads/793c81e3-7751-46d3-8e6e-b47945591c6b.csv"
 
 df = service.read_file(file_path)
 

@@ -1,10 +1,13 @@
 import asyncio
 
+import pytest
+
 from app.api.dependencies.rag import (
     get_rag_ingestion_service,
 )
 
 
+@pytest.mark.asyncio
 async def test_ingestion():
 
     service = get_rag_ingestion_service()

@@ -1,10 +1,13 @@
 import asyncio
 
+import pytest
+
 from app.infrastructure.embeddings.ollama_embedding_service import (
     OllamaEmbeddingService,
 )
 
 
+@pytest.mark.asyncio
 async def test_embedding():
 
     service = OllamaEmbeddingService()

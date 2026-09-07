@@ -306,6 +306,11 @@ class AnalyticsService:
 
         if isinstance(result, pd.DataFrame):
 
+            if transform:
+                result = result.rename(
+                    columns={group_by: original_group_by}
+                )
+
             result = result.to_dict(
                 orient="records"
             )

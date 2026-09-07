@@ -19,6 +19,7 @@ def test_document_service():
 
     documents = document_service.create_documents(
         file_path=file_path,
+        file_id="test-file-001",
     )
 
     print(f"Total Documents: {len(documents)}")

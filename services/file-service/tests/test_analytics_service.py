@@ -43,7 +43,7 @@ def test_average_sales_by_month():
     )
 
     result = service.execute_plan(
-        file_path="dummy.csv",
+        df=service.data_processing_service.read_file("dummy.csv"),
         plan=plan,
     )
 

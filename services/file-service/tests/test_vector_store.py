@@ -1,5 +1,7 @@
 import asyncio
 
+import pytest
+
 from app.application.services.data_processing_service import (
     DataProcessingService,
 )
@@ -14,6 +16,7 @@ from app.infrastructure.vector_store.chroma_vector_store_service import (
 )
 
 
+@pytest.mark.asyncio
 async def test_vector_store():
 
     data_processing_service = DataProcessingService()
